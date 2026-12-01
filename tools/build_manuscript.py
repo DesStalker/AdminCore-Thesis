@@ -10,7 +10,7 @@ from docx.shared import Mm, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from forms import front_pages
+from forms import front_pages, style_abstracts
 
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'manuscript'
@@ -24,8 +24,8 @@ FIGURES={
  'sequence':('3.1','Послідовність звернення щодо принтера та формування сповіщення'),
  'web':('3.2','Захищене завантаження Desktop у Web Client v2.1.1 на ізольованому стенді'),
  'desktop':('3.3','Робочий простір нативного Desktop 2.1.0 після інсталяції у Windows QA'),
- 'printer-ui':('3.4','Каталог Printer Monitoring із симульованим заминанням паперу, RC.1'),
- 'task-ui':('3.5','Чернетка заявки з посиланнями на приміщення й принтер, RC.3.1'),
+ 'printer-ui':('3.4','Фрагмент картки віртуального пристрою із заминанням паперу, RC.1'),
+ 'task-ui':('3.5','Фрагмент чернетки заявки зі згадуваннями приміщення та принтера, RC.3.1'),
  'testing':('3.6','Способи спостереження за поведінкою системи під час випробувань'),
  'er-core':('Б.1','Сутності Core DB, подання дозволів та фізичні ключі'),
  'er-modules':('Б.2','Сутності та фізичні ключі чотирьох модульних баз'),
@@ -61,26 +61,59 @@ def field(p,code,cached):
     p.add_run(str(cached))
     p.add_run()._r.append(elem('w:fldChar',**{'w:fldCharType':'end'}))
 
-def link(p,title,url):
+def link(p,title,url,point_size=None):
     rid=p.part.relate_to(url,RT.HYPERLINK,is_external=True)
     h=elem('w:hyperlink',**{'r:id':rid});r=elem('w:r');pr=elem('w:rPr')
     pr.append(elem('w:color',**{'w:val':'203E5A'}));pr.append(elem('w:u',**{'w:val':'single'}));r.append(pr)
-    t=elem('w:t');t.text=title;r.append(t);h.append(r);p._p.append(h)
+    if point_size:
+        pr.append(elem('w:sz', **{'w:val':int(point_size*2)}))
+    for i,line in enumerate(title.split('\n')):
+        if i:r.append(elem('w:br'))
+        t=elem('w:t');t.text=line;r.append(t)
+    h.append(r);p._p.append(h)
+
+def bibliography_url(p, url):
+    # Put long addresses on their own line, wrapping only after a visible slash.
+    # All fragments belong to one unmodified hyperlink target.
+    from PIL import ImageFont
+    import os
+    candidates = [Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/times.ttf',
+                  Path('/usr/share/fonts/truetype/msttcorefonts/Times_New_Roman.ttf'),
+                  Path('/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf')]
+    font_path=next((v for v in candidates if v.exists()),None)
+    size=13
+    width=164/25.4*72-8
+    def measure(s):
+        return (ImageFont.truetype(str(font_path),size*4).getlength(s)/4
+                if font_path else len(s)*size*.52)
+    parts=re.findall(r'[^/]+/+|/+|[^/]+$',url)
+    while size>10 and any(measure(v)>width for v in parts):
+        size-=1
+    lines=['']
+    for part in parts:
+        if lines[-1] and measure(lines[-1]+part)>width:
+            lines.append('')
+        lines[-1]+=part
+    p.add_run().add_break()
+    link(p,'\n'.join(lines),url,size)
 
 def inlines(p,s):
-    pattern=re.compile(r'\[([^\]]+)\]\((https?://[^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|(https?://[^\s)]+)')
+    pattern=re.compile(r'\[([^\]]+)\]\((https?://[^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|(https?://[^\s)]+)|\{\{RED:(.+?)\}\}')
     pos=0
     for m in pattern.finditer(s):
         if m.start()>pos:p.add_run(s[pos:m.start()])
-        label,url,strong,code,naked=m.groups()
+        label,url,strong,code,naked,placeholder=m.groups()
         if url:link(p,label,url)
         elif strong:p.add_run(strong).bold=True
-        elif code:p.add_run(code.replace('_','_\u200b'))
+        elif code:p.add_run(code)
+        elif placeholder:p.add_run(placeholder).font.color.rgb=RGBColor.from_string('B00020')
         elif naked:
             clean=naked.rstrip('.,;')
-            # Preserve the URI in the relationship, with soft break opportunities in print.
-            shown=re.sub(r'([/_-])',lambda z:z[1]+'\u200b',clean)
-            link(p,shown,clean);p.add_run(naked[len(clean):])
+            if p.style.name=='Source Entry':
+                bibliography_url(p,clean)
+            else:
+                link(p,clean,clean)
+            p.add_run(naked[len(clean):])
         pos=m.end()
     if pos<len(s):p.add_run(s[pos:])
 
@@ -165,11 +198,28 @@ def formula(d):
         a=elem('m:r');b=elem('m:t');b.text=t;a.append(b);return a
     m.append(mr('G(u) = D(u) ∪ '));q=elem('m:limLow');e=elem('m:e');e.append(mr('⋃'));q.append(e);lim=elem('m:lim');lim.append(mr('g ∈ M(u)'));q.append(lim);m.append(q);m.append(mr(' P(g)'));p._p.append(m);p.add_run('\t(2.1)')
 
+def document_counts(d,english):
+    chapters=[path for path in SRC.glob('*.md') if path.name not in ('bibliography.md','front.md')]
+    body='\n'.join(p.read_text('utf-8-sig') for p in chapters)
+    figures=len(re.findall(r'^\{\{fig:[\w-]+\}\}',body,re.M))
+    tables=len(re.findall(r'^Таблиця [\dА-Я]+\.\d+\s+[–—-]\s+',body,re.M))
+    sources=len(re.findall(r'^\d+\. ',(SRC/'bibliography.md').read_text('utf-8-sig'),re.M))
+    appendices=len(re.findall(r'^## ДОДАТОК ',body,re.M))
+    p=d.add_paragraph()
+    p.add_run('Extent: ' if english else 'Обсяг роботи: ')
+    field(p,'NUMPAGES',1)
+    if english:
+        p.add_run(f' pages, {figures} figures, {tables} tables, {sources} references and {appendices} appendices.')
+    else:
+        p.add_run(f' с. Рисунків — {figures}, таблиць — {tables}, джерел — {sources}, додатків — {appendices}.')
+
 def content(d,name):
     lines=(SRC/name).read_text('utf-8-sig').splitlines();i=0
     while i<len(lines):
         s=lines[i].strip();i+=1
         if not s:continue
+        if s in ('{{STATS_EN}}','{{STATS_UA}}'):
+            document_counts(d,s.endswith('EN}}'));continue
         if s.startswith('## '):
             d.add_heading(s[3:],level=1);continue
         if s.startswith('### '):
@@ -207,7 +257,7 @@ def content(d,name):
 
 def main():
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'AdminCore-Thesis-Draft.docx');parser.add_argument('--sample',action='store_true')
+    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'AdminCore-Thesis-Draft-v2.docx');parser.add_argument('--sample',action='store_true')
     args=parser.parse_args();d=Document();initialize(d)
     with TemporaryDirectory() as tmp:
         front_pages(d,ROOT,Path(tmp))
@@ -215,9 +265,10 @@ def main():
         sec.footer.is_linked_to_previous=False
         foot=sec.footer.paragraphs[0];foot.paragraph_format.first_line_indent=Mm(0);foot.alignment=WD_ALIGN_PARAGRAPH.CENTER;field(foot,'PAGE',4)
         content(d,'front.md')
+        style_abstracts(d)
         p=d.add_paragraph('ЗМІСТ',style='Front Title');p.paragraph_format.page_break_before=True
         p=d.add_paragraph();p.paragraph_format.first_line_indent=Pt(0);field(p,'TOC \\o "1-2" \\h \\z \\u','Зміст оновлюється за заголовками документа.')
-        for f in (('00-introduction.md',) if args.sample else ('00-introduction.md','01-analysis.md','02-design.md','03-implementation.md','04-conclusions.md','bibliography.md','app-a.md','app-b.md','app-c.md')):
+        for f in (('00-introduction.md',) if args.sample else ('00-introduction.md','01-analysis.md','02-design.md','03-implementation.md','04-conclusions.md','bibliography.md','app-a.md','app-b.md','app-c.md','app-g.md')):
             content(d,f)
         args.out.parent.mkdir(parents=True,exist_ok=True);d.save(args.out)
 if __name__=='__main__':main()

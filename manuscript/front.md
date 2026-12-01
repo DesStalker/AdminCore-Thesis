@@ -1,19 +1,23 @@
 ## АНОТАЦІЯ
 
-Петровець І. Л. Модульна комп’ютерна система автоматизації адміністративно-технічних процесів. Кваліфікаційна робота магістра за спеціальністю F7 «Комп’ютерна інженерія». Київський національний університет технологій та дизайну, Київ, 2026.
+**Петровець І. Л. Модульна комп’ютерна система автоматизації адміністративно-технічних процесів.** Кваліфікаційна робота магістра. Спеціальність F7, освітня програма «Комп’ютерна інженерія» [30]. Київський національний університет технологій та дизайну, Київ, 2026.
 
-Досліджено побудову розширюваної системи для технічної служби організації. Запропоновано архітектуру AdminCore, у якій один пакет поєднує серверну логіку, браузерний і нативний клієнтські компоненти та визначення власної бази даних. Ядро контролює встановлення пакета, допуск до його дій і виклики оприлюднених можливостей. Логіка обробки заявок, обліку стану принтерів та адресації сповіщень належить окремим модулям.
+Досліджено, як адаптувати спільну програмну платформу до різних процесів організації, зберігаючи централізоване керування доступом. В AdminCore незалежний пакет постачає серверну логіку, браузерний і нативний інтерфейси та визначення власної бази даних. Ядро встановлює пакети й передає дозволені виклики модулю, який володіє об’єктом. Нотатки, заявки, моніторинг обладнання та сповіщення демонструють різні способи розширення платформи.
 
-У першому розділі визначено вимоги технічної служби та зіставлено варіанти архітектури. У другому обґрунтовано контракти компонентів, структури даних і механізми відновлення. У третьому описано реалізацію і проаналізовано 18 задокументованих функціональних експериментів. Незалежний пакет розширив уже зібрані оболонки. У контейнерному випробуванні чотири модульні ролі успішно під’єдналися до власних баз, 24 спроби доступу до інших баз було відхилено. В окремому сценарії одна подія досягла всіх 133 дозволених одержувачів. Обмін із принтерами досліджено на контрольованому IPP-стенді та за допомогою симуляції.
+Проаналізовано 18 функціональних експериментів. Два незалежні постачальники додали глобальні елементи до незмінних збірок оболонок. У контейнерній інсталяції чотири ролі під’єдналися до власних баз, а 24 спроби підключення до інших перевірених баз відхилено. Для однієї бізнес-події зафіксовано записи для 133 різних одержувачів. Поіменну відповідність повної множини в цьому досліді не перевіряли. Результати характеризують досліджені конфігурації та версії прототипу.
 
-Ключові слова: модульна комп’ютерна система, програмний модуль, контроль доступу, база даних, бізнес-подія, моніторинг принтерів.
+{{STATS_UA}}
+
+Ключові слова: модульна комп’ютерна система, програмний модуль, контроль доступу, міжмодульна взаємодія, база даних, бізнес-подія.
 
 ## ABSTRACT
 
-Petrovets I. L. A modular computer system for the automation of administrative and technical processes. Master’s qualification thesis in F7 Computer Engineering. Kyiv National University of Technologies and Design, Kyiv, 2026.
+**Petrovets I. L. A modular computer system for the automation of administrative and technical processes.** Master’s thesis in Computer Engineering, speciality F7 [30]. Kyiv National University of Technologies and Design, Kyiv, 2026.
 
-This work investigates how a technical support service can extend a shared platform while retaining ownership of its data and operations. In AdminCore, a package supplies server logic, independent web and native desktop components, and the definition of a module-specific database. The kernel controls package installation, authorizes operations, and mediates access to published capabilities. Separate modules handle service requests, printer operating conditions, and notifications.
+This study examines how organisations can adapt a common software platform to their workflows while retaining central control over access. In AdminCore, an independently installable package supplies the server logic, web and native desktop interfaces, and database definitions for a module. The kernel installs packages and routes authorised calls to the module that owns the requested object. Notes, service requests, equipment monitoring and notifications illustrate different ways to extend the platform.
 
-Chapter one derives system requirements and compares architectural options. Chapter two specifies component contracts, data boundaries, and recovery mechanisms. Chapter three describes the implementation and analyses 18 documented functional experiments. An independent package extended the existing client shells without rebuilding them. In a container deployment test, four module roles connected to their respective databases and all 24 attempts to connect to other tested databases were rejected. A separate experiment delivered one event to all 133 eligible recipients. Printer communication was evaluated with a controlled IPP endpoint and a software simulator. The results establish functional behaviour under the documented test conditions.
+The study analyses 18 functional experiments. Two independent providers added global user interface elements to unchanged shell binaries. In a container installation, four module roles connected to their own databases. All 24 attempts to connect to other databases in the test were rejected. One business event produced records for 133 distinct recipients. The test did not compare the complete expected and observed sets of usernames. These results apply to the tested configurations and releases.
 
-Keywords: modular computer system, software module, access control, database, business event, printer monitoring.
+{{STATS_EN}}
+
+Keywords: modular computer system, software module, access control, inter-module communication, database, business event.

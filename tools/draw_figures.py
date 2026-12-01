@@ -47,6 +47,45 @@ def stations(name,rows,serial=True):
         if serial and i+1<len(rows): c.arrow([(173,y+73),(173,y+100)])
     c.save(name)
 
+def render_sequence():
+    c = Diagram(633)
+    xs = (125, 442, 828)
+    for x, title, detail in zip(xs, ('Оболонка', 'Task Manager', 'Kernel / Broker'),
+                                ('Web або Desktop', 'модуль заявок', 'постачальник Printers')):
+        c.box(x-105, 10, 210, 66, title, detail, accent=x==442)
+        c.line(x, 77, x, 383)
+
+    def message(source, target, y, text):
+        middle = (source + target) / 2
+        bounds = c.d.textbbox((middle*S, (y-15)*S), text, font=font(21), anchor='mm')
+        c.d.rectangle((bounds[0]-5*S, bounds[1]-S, bounds[2]+5*S, bounds[3]+S), fill=PAPER)
+        c.label(middle, y-15, text, 21)
+        c.arrow([(source, y), (target, y)])
+
+    message(xs[0], xs[1], 120, 'Відкрити форму з ключем')
+    message(xs[1], xs[2], 169, 'Уточнити об’єкт і доступ')
+    message(xs[1], xs[0], 220, 'Заповнена чернетка')
+    message(xs[0], xs[1], 272, 'Підтвердити створення')
+    message(xs[1], xs[2], 323, 'Повторно перевірити посилання')
+    message(xs[2], xs[1], 372, 'Поточні дані об’єкта')
+    c.box(123, 392, 750, 74, 'Одна транзакція в БД Task Manager',
+          'Заявка + історія + подія в Outbox → COMMIT', True)
+    c.arrow([(442, 373), (442, 390)])
+    c.arrow([(500, 467), (500, 494)])
+    c.box(123, 496, 750, 68, 'Окремий цикл доставки Kernel',
+          'Відбір адресатів → перевірка прав → запис у Notifications')
+    c.label(500, 601, 'Одержувач переглядає власну скриньку в окремому сеансі.', 22)
+    c.save('sequence')
+
+
+def crop_evidence():
+    # Pixel coordinates refer to the full-size, unmodified acceptance screenshots.
+    crops = {'printer-ui': (634, 210, 1414, 951), 'task-ui': (247, 79, 977, 437)}
+    for name, bounds in crops.items():
+        with Image.open(OUT / 'originals' / (name + '.png')) as image:
+            image.crop(bounds).save(OUT / (name + '.png'), optimize=True)
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     stations('process',[('Спостереження','Пристрій, час і технічний стан'),('Звернення','Працівник описує проблему й підтверджує заявку'),('Опрацювання','Виконавець змінює стан, залишає коментар'),('Зворотний зв’язок','Учасник бачить результат у дозволеному каналі')])
@@ -99,20 +138,8 @@ def main():
     c.label(500,348,'Після успіху приймача Kernel вилучає рядок із Outbox джерела. Можливий повтор.',18)
     c.save('events')
     stations('access',[('Сеанс','Чинність токена, активність облікового запису'),('Платформа','Системне обмеження та сумісність API'),('Модуль і дія','Активна інсталяція та потрібні дозволи'),('Об’єкт','Власник модуля перевіряє конкретний запис')])
-    c=Diagram(480)
-    actors=['Автор','Printers','Kernel','Tasks','Notifications','Одержувач']
-    xs=[76,238,405,570,746,917]
-    for x,t in zip(xs,actors):
-        c.box(x-73,10,146,55,t,accent=t=='Kernel');c.line(x,66,x,453)
-    rows=[(0,1,'1. Вибір принтера'),(1,2,'2. Запит форми'),(2,3,'3. Контекст'),(0,3,'4. Підтвердження автором'),(2,3,'5. Читання Outbox'),(2,4,'6. Дозволені одержувачі'),(5,4,'7. Власна скринька')]
-    for i,(a,b,t) in enumerate(rows):
-        y=109+i*53
-        x=(xs[a]+xs[b])/2
-        f=font(17);bounds=c.d.textbbox((x*S,(y-18)*S),t,font=f,anchor='mm')
-        c.d.rectangle((bounds[0]-4*S,bounds[1]-S,bounds[2]+4*S,bounds[3]+S),fill=PAPER)
-        c.label(x,y-18,t,17)
-        c.arrow([(xs[a],y),(xs[b],y)])
-    c.save('sequence')
+    render_sequence()
+    crop_evidence()
     stations('testing',[('API / PostgreSQL','Сценарій, транзакція, стан БД і код відповіді'),('Playwright Headless','Дія у Web та спостереження за станом клієнта'),('Windows QA','Сеанс у Hyper-V, нативний UI, журнал і знімок'),('IPP / симулятор','Керована відповідь протоколу або сценарій стану')],serial=False)
 
 if __name__=='__main__': main()

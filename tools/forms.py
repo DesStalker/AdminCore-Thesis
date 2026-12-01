@@ -1,69 +1,191 @@
-"""Use the original blank PDF as a page background; values remain editable Word text."""
+"""Fill the editable KNUTD Word forms. Original document bodies are hash-checked."""
+from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import re
-from PIL import ImageDraw, ImageFont
-import pypdfium2 as pdfium
-from lxml import etree
-from docx.shared import Pt
-from docx.oxml import OxmlElement
+from zipfile import ZipFile
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 from docx.oxml.ns import qn
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Mm, Pt, RGBColor
+from docx.text.paragraph import Paragraph
 
-WP='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
-V='urn:schemas-microsoft-com:vml'
-O='urn:schemas-microsoft-com:office:office'
+FORM_HASHES = {
+    "KNUTD-title-2026.docx": "e98e2cfc2b1f878845fb5aa8c8b7a9907b10f19699cfad079599615b06f2a7a3",
+    "KNUTD-assignment-calendar-2026.docx": "2db36632325fe0b207b6ef85899bf08929086f8980fa83fdcfac72304083ee56",
+}
+RED = RGBColor.from_string("BD1726")
 
-def front_pages(doc,root,tmp):
-    cfg=json.loads((root/'manuscript/front-fields.json').read_text('utf-8'))
-    pdf=pdfium.PdfDocument(root/cfg['basis'])
-    for i,(pg,key) in enumerate(((2,'title'),(0,'assignment'),(1,'calendar'))):
-        p=doc.add_paragraph(style='Form Anchor')
-        p.paragraph_format.page_break_before=i!=0
-        im=pdf[pg].render(scale=2.2).to_pil().convert('RGB')
-        d=ImageDraw.Draw(im)
-        def white(x1,y1,x2,y2): d.rectangle(tuple(round(q*2.2) for q in (x1,y1,x2,y2)),fill='white')
-        # The heading and page number of the enclosing regulation are not part of the form.
-        white(0,0,595,99 if key!='calendar' else 57)
-        if key=='title':
-            white(247,741,360,774)
-            white(71,286,551,357)
-        if key=='calendar':
-            for y in (233,254,275):white(103,y-1,410,y+13)
-        if key=='assignment':
-            white(350,363,548,378)
-            white(270,552,404,570);white(452,552,523,570)
-        bg=tmp/(key+'.png')
-        im.save(bg)
-        inline=p.add_run().add_picture(str(bg),width=Pt(595.28),height=Pt(841.89))._inline
-        a=etree.Element('{'+WP+'}anchor',nsmap=inline.nsmap)
-        for k,v in {'distT':'0','distB':'0','distL':'0','distR':'0','simplePos':'0','relativeHeight':'0','behindDoc':'1','locked':'0','layoutInCell':'1','allowOverlap':'1'}.items():a.set(k,v)
-        sp=etree.SubElement(a,'{'+WP+'}simplePos');sp.set('x','0');sp.set('y','0')
-        for dim in ('H','V'):
-            pos=etree.SubElement(a,'{'+WP+'}position'+dim);pos.set('relativeFrom','page')
-            etree.SubElement(pos,'{'+WP+'}posOffset').text='0'
-        for el in list(inline):
-            if el.tag==qn('wp:docPr'): etree.SubElement(a,'{'+WP+'}wrapNone')
-            a.append(el)
-        inline.getparent().replace(inline,a)
-        for n,(x,y,w,h,size,txt) in enumerate(cfg[key]):
-            if key=='title' and n in (0,1,2,3,13):
-                import os
-                fontfile=Path(os.getenv('WINDIR','/'))/'Fonts/times.ttf'
-                if not fontfile.exists():fontfile=Path('/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf')
-                font=ImageFont.truetype(str(fontfile),int(4*size))
-                x=310-font.getlength(txt)/8
-                if n in (2,3):y+=13
-            run=p.add_run()
-            pict=OxmlElement('w:pict');run._r.append(pict)
-            shape=etree.SubElement(pict,'{'+V+'}rect',nsmap={'v':V,'o':O})
-            shape.set('id',f'{key}_{n}');shape.set('stroked','f');shape.set('filled','f')
-            shape.set('style',f'position:absolute;margin-left:{x}pt;margin-top:{y}pt;width:{w}pt;height:{h}pt;z-index:5;mso-position-horizontal-relative:page;mso-position-vertical-relative:page;mso-wrap-style:none')
-            tb=etree.SubElement(shape,'{'+V+'}textbox');tb.set('inset','0,0,0,0')
-            layer=OxmlElement('w:txbxContent');tb.append(layer)
-            from docx.text.paragraph import Paragraph
-            pe=OxmlElement('w:p');layer.append(pe);paragraph=Paragraph(pe,p._parent)
-            pf=paragraph.paragraph_format
-            pf.first_line_indent=Pt(0);pf.space_before=Pt(0);pf.space_after=Pt(0);pf.line_spacing=1
-            paragraph.alignment=WD_ALIGN_PARAGRAPH.LEFT
-            r=paragraph.add_run(txt);r.font.name='Times New Roman';r.font.size=Pt(size)
+
+def read_form(folder, name):
+    path = folder / name
+    with ZipFile(path) as package:
+        digest = hashlib.sha256(package.read("word/document.xml")).hexdigest()
+    if digest != FORM_HASHES[name]:
+        raise ValueError("The editable KNUTD form differs from the registered source: " + name)
+    return Document(path)
+
+
+def insert(doc, element):
+    doc._element.body.sectPr.addprevious(deepcopy(element))
+
+
+def form_line(paragraph, text, *, size=14, left=0, before=0, after=0,
+              align=Align.LEFT, bold=False, page_break=False):
+    """Retain the source paragraph and its horizontal/page flow; fill runs in Word."""
+    p = paragraph
+    p.clear()
+    prop = p._p.get_or_add_pPr()
+    for key in ("pStyle", "numPr", "outlineLvl", "tabs"):
+        for el in prop.findall(qn("w:" + key)):
+            prop.remove(el)
+    fmt = p.paragraph_format
+    fmt.left_indent, fmt.right_indent, fmt.first_line_indent = Mm(left), Mm(0), Mm(0)
+    fmt.space_before, fmt.space_after, fmt.line_spacing = Pt(before), Pt(after), 1
+    fmt.page_break_before, fmt.keep_with_next, fmt.keep_together = page_break, False, True
+    p.alignment = align
+    for piece in re.split(r"(\[[^\]]+\])", text):
+        if piece:
+            run = p.add_run(piece)
+            run.font.name, run.font.size, run.bold = "Times New Roman", Pt(size), bold
+            run.font.color.rgb = RED if piece.startswith("[") else RGBColor(0, 0, 0)
+    return p._p
+
+
+def cover(doc, source, cfg):
+    ps = source.paragraphs
+    def line(i, text, **style):
+        insert(doc, form_line(ps[i], text, **style))
+    line(0, ps[0].text, align=Align.CENTER, size=14)
+    line(2, ps[2].text, align=Align.CENTER, size=13, after=18)
+    line(4, cfg["faculty"], align=Align.CENTER, after=5)
+    line(8, cfg["department"], align=Align.CENTER, after=48)
+
+    line(15, "КВАЛІФІКАЦІЙНА РОБОТА", align=Align.CENTER, bold=True, size=16)
+    line(16, "на тему", align=Align.CENTER, size=15, after=6)
+    line(17, cfg["title"].replace(" адміністративно-", "\nадміністративно-"), align=Align.CENTER, size=16, bold=True, after=27)
+    line(21, "Рівень вищої освіти — " + cfg["degree"], after=7)
+    line(25, "Спеціальність — " + cfg["specialty"], after=7)
+    line(33, "Освітня програма — «" + cfg["program"] + "»", after=7)
+    line(35, "Форма здобуття освіти — " + cfg["attendance"], after=30)
+
+    line(39, "Виконав студент групи " + cfg["group"], left=68, size=13, after=3)
+    line(40, cfg["student"], left=68, size=14, after=15)
+    line(44, "Керівник", left=68, size=13, after=3)
+    line(45, cfg["supervisor"], left=68, size=14)
+    line(46, "[Науковий ступінь, вчене звання]", left=68, size=12, after=15)
+    line(48, "Рецензент", left=68, size=13, after=3)
+    line(50, "[Ім’я та прізвище, ступінь, звання]", left=68, size=12)
+    line(58, "Київ " + cfg["year"], align=Align.CENTER, before=116)
+
+
+def assignment(doc, source, cfg):
+    ps = source.paragraphs
+    def line(i, text, **style):
+        insert(doc, form_line(ps[i], text, **style))
+    line(0, ps[0].text, align=Align.CENTER, size=13, after=13, page_break=True)
+    line(2, cfg["faculty"], size=13, after=4)
+    line(4, cfg["department"], size=13, after=4)
+    line(6, "Рівень вищої освіти — " + cfg["degree"], size=13, after=4)
+    line(9, "Спеціальність — " + cfg["specialty"], size=13, after=4)
+    line(13, "Освітня програма — «" + cfg["program"] + "»", size=13, after=13)
+    line(16, "ЗАТВЕРДЖУЮ", left=95, bold=True, size=13, after=2)
+    line(17, "Завідувач кафедри " + cfg["department_short"], left=95, size=12, after=2)
+    line(19, "__________  [Ім’я та прізвище]", left=95, size=12, after=2)
+    line(21, "[Дата затвердження]", left=95, size=12, after=16)
+    line(23, "ЗАВДАННЯ", align=Align.CENTER, bold=True, size=14)
+    line(24, "НА КВАЛІФІКАЦІЙНУ РОБОТУ СТУДЕНТУ", align=Align.CENTER, bold=True, size=14, after=4)
+    line(26, "Петровцю Івану Леонідовичу", align=Align.CENTER, size=14, after=13)
+    line(28, "1. Тема кваліфікаційної роботи", bold=True, size=13, after=2)
+    line(29, cfg["title"] + ".", size=13, after=4)
+    line(31, "Керівник роботи — " + cfg["supervisor"] + ", [науковий ступінь, вчене звання].", size=13, after=4)
+    line(34, "Тема й керівник затверджені наказом КНУТД від [дата наказу] № [номер].", size=13, after=10)
+    line(35, "2. Вихідні дані до кваліфікаційної роботи", bold=True, size=13, after=2)
+    line(36, cfg["inputs"], size=13, after=10)
+    line(38, "3. Зміст кваліфікаційної роботи", bold=True, size=13, after=2)
+    line(39, cfg["scope"], size=13, after=10)
+    line(42, "4. Дата видачі завдання — [дата].", size=13)
+
+
+def calendar(doc, source, cfg):
+    ps = source.paragraphs
+    insert(doc, form_line(ps[45], ps[45].text, bold=True, align=Align.CENTER,
+                          before=8, after=12, page_break=True))
+    # These are the two original tables left after excluding the optional consultant table.
+    table = source.tables[1]
+    for i, row in enumerate(table.rows):
+        for j, cell in enumerate(row.cells):
+            p = cell.paragraphs[0]
+            value = cell.text.strip()
+            if i > 0 and j == 2:
+                value = "[Термін]"
+            elif 2 <= i <= 4 and j == 1:
+                value = cfg["chapters"][i - 2]
+            elif i == 8 and j == 1:
+                value = "Подання кваліфікаційної роботи на рецензування"
+            elif i == 7 and j == 1:
+                value = "Завантаження завершеної кваліфікаційної роботи з КЕП до електронного кабінету"
+            elif i == 0:
+                value = ["№ з/п", "Назва етапу кваліфікаційної роботи", "Орієнтовний термін виконання"][j]
+            form_line(p, value, align=Align.LEFT if j == 1 and i else Align.CENTER,
+                      size=12, bold=(i == 0), before=3, after=3)
+            for extra in cell.paragraphs[1:]:
+                extra._p.getparent().remove(extra._p)
+    for row in table.rows:
+        row.height = None
+    insert(doc, table._tbl)
+    insert(doc, form_line(ps[49], "Із завданням ознайомлений", size=13, before=24, after=8))
+    signatures = source.tables[2]
+    for i, row in enumerate(signatures._tbl.tr_lst):
+        for j, tc in enumerate(row.tc_lst):
+            text = [
+                ["Студент", "", "", cfg["student_signature"]],
+                ["", "(підпис)", "", "(власне ім’я та прізвище)"],
+                ["Керівник роботи", "", "", cfg["supervisor_signature"]],
+                ["", "(підпис)", "", "(власне ім’я та прізвище)"],
+            ][i][j]
+            p = Paragraph(tc.p_lst[0], signatures._parent)
+            form_line(p, text, size=10 if i % 2 else 12,
+                      align=Align.CENTER if j else Align.LEFT,
+                      before=9 if i == 2 else 1, after=2)
+            for extra in tc.p_lst[1:]:
+                tc.remove(extra)
+    insert(doc, signatures._tbl)
+
+
+def front_pages(doc, root, tmp=None):
+    cfg = json.loads((root / "manuscript/front-fields.json").read_text("utf-8-sig"))
+    folder = root / "KNUTD/Forms"
+    cover(doc, read_form(folder, "KNUTD-title-2026.docx"), cfg)
+    form = read_form(folder, "KNUTD-assignment-calendar-2026.docx")
+    assignment(doc, form, cfg)
+    calendar(doc, form, cfg)
+
+
+def style_abstracts(doc):
+    """Apply the layout of the supplied example without importing its personal data."""
+    first = False
+    in_abstract = False
+    for p in doc.paragraphs:
+        if p.text in ("АНОТАЦІЯ", "ABSTRACT"):
+            first = in_abstract = True
+            continue
+        if not in_abstract or not p.text.strip():
+            continue
+        if first:
+            # Author and title only; the institutional details are ordinary body text.
+            separator = re.search(r"(?<=\.)\s+(?=Кваліфікаційна|Master[’']s)", p.text)
+            text = p.text
+            p.clear()
+            if separator:
+                p.add_run(text[:separator.start()]).bold = True
+                p.add_run(text[separator.start():])
+            else:
+                p.add_run(text).bold = True
+            first = False
+        if p.text.startswith(("Ключові слова", "Keywords")):
+            for r in p.runs:
+                r.italic = True
+            in_abstract = False
