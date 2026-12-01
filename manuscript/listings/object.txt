@@ -1,0 +1,14 @@
+    public async Task<bool> CanReadEventAsync(string connectionString, ModuleActor actor, ModuleEvent item, CancellationToken ct)
+    {
+        if (!actor.Allows("tasks.view") ||
+            !long.TryParse(item.ObjectId, NumberStyles.None, CultureInfo.InvariantCulture, out long id) || id <= 0)
+            return false;
+        await using var db = new NpgsqlConnection(connectionString);
+        await db.OpenAsync(ct);
+        await using var query = new NpgsqlCommand(
+            "SELECT EXISTS(SELECT FROM tickets WHERE id=$1 AND (author_login=$2 OR $3))", db);
+        query.Parameters.AddWithValue(id);
+        query.Parameters.AddWithValue(actor.Username);
+        query.Parameters.AddWithValue(actor.Allows("tasks.manage"));
+        return (bool)(await query.ExecuteScalarAsync(ct))!;
+    }

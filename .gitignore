@@ -8,3 +8,5 @@ credentials.txt
 *.sql.gz
 *.dump
 ~$*
+__pycache__/
+*.pyc

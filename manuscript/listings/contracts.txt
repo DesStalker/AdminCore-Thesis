@@ -1,0 +1,10 @@
+public interface IModuleEventSource
+{
+    Task<bool> CanReadEventAsync(string connectionString, ModuleActor actor, ModuleEvent item, CancellationToken ct);
+}
+
+public interface IModuleEventSink
+{
+    Task DeliverAsync(string connectionString, string source, Guid installation, EventType type,
+        ModuleEvent item, IReadOnlyList<string> recipients, CancellationToken ct);
+}
