@@ -9,7 +9,7 @@
 ```powershell
 python -m pip install python-docx==1.2.0 Pillow==13.0.0 lxml==6.1.1 pypdf==6.21.4
 python tools/build_manuscript.py
-./tools/export_word.ps1 -Docx ./AdminCore-Thesis-Draft-v2.docx
+./tools/export_word.ps1 -Docx ./handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx
 python tools/check_manuscript.py
 ```
 

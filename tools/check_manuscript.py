@@ -7,7 +7,7 @@ from lxml import etree
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
-STEM = ROOT/'AdminCore-Thesis-Draft-v2'
+STEM = ROOT/'handoff/2026-12-02/AdminCore-Thesis-Draft-v2'
 W = {'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
      'm':'http://schemas.openxmlformats.org/officeDocument/2006/math'}
 NS = '{'+W['w']+'}'
@@ -75,16 +75,18 @@ def check():
         for ann in p.get('/Annots',[]):
             action=ann.get_object().get('/A')
             if action and '/URI' in action:annotations.add(str(action['/URI']))
-    assert len(starts)==10,starts
+    expected_appendices={'ДОДАТОК А','ДОДАТОК Б','ДОДАТОК В'}
+    assert {heading for heading in starts if heading.startswith('ДОДАТОК ')}==expected_appendices,starts
+    assert len(starts)==6+len(expected_appendices),starts
     assert len(annotations)>=len(references)-2,(len(annotations),len(references))
     summary=[s for s in paragraphs if s.startswith(('Обсяг роботи:','Extent:'))]
-    expected=[len(pdf.pages),figures,tables,len(references),4]
+    expected=[len(pdf.pages),figures,tables,len(references),len(expected_appendices)]
     assert len(summary)==2 and all(list(map(int,re.findall(r'\d+',s)))==expected for s in summary),summary
     for i in (3,4):
         s=pdf.pages[i].extract_text()
         line=s.split('Обсяг роботи:' if i==3 else 'Extent:')[1].split('Ключові слова' if i==3 else 'Keywords')[0]
         assert list(map(int,re.findall(r'\d+',line)))==expected,line
     print(dict(pages=len(pdf.pages),body=starts['СПИСОК ВИКОРИСТАНИХ']-starts['ВСТУП'],starts=starts,
-               figures=figures,tables=tables,references=len(references),appendices=4,experiments=len(cases),
+               figures=figures,tables=tables,references=len(references),appendices=len(expected_appendices),experiments=len(cases),
                hyperlinks=url_count,distinct_pdf_uris=len(annotations),abstracts=summary))
 if __name__=='__main__':check()

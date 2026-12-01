@@ -257,7 +257,7 @@ def content(d,name):
 
 def main():
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'AdminCore-Thesis-Draft-v2.docx');parser.add_argument('--sample',action='store_true')
+    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx');parser.add_argument('--sample',action='store_true')
     args=parser.parse_args();d=Document();initialize(d)
     with TemporaryDirectory() as tmp:
         front_pages(d,ROOT,Path(tmp))
@@ -268,7 +268,7 @@ def main():
         style_abstracts(d)
         p=d.add_paragraph('ЗМІСТ',style='Front Title');p.paragraph_format.page_break_before=True
         p=d.add_paragraph();p.paragraph_format.first_line_indent=Pt(0);field(p,'TOC \\o "1-2" \\h \\z \\u','Зміст оновлюється за заголовками документа.')
-        for f in (('00-introduction.md',) if args.sample else ('00-introduction.md','01-analysis.md','02-design.md','03-implementation.md','04-conclusions.md','bibliography.md','app-a.md','app-b.md','app-c.md','app-g.md')):
+        for f in (('00-introduction.md',) if args.sample else ('00-introduction.md','01-analysis.md','02-design.md','03-implementation.md','04-conclusions.md','bibliography.md','app-a.md','app-b.md','app-c.md')):
             content(d,f)
         args.out.parent.mkdir(parents=True,exist_ok=True);d.save(args.out)
 if __name__=='__main__':main()
