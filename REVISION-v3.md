@@ -36,4 +36,5 @@
 |---|---|
 | AdminCore-Thesis-Draft-v3.docx | `5311ea8eeb9bd306883fcec82a58754db3a38635e216c8b53652c2abd24f90cb` |
 | AdminCore-Thesis-Draft-v3.pdf | `27bad7edea5e4f241ee5a5f30a759f0bbf3bf0da6c5eba07d0b0e595bfdf04e8` |
-| AdminCore-Evidence-v3.zip | `96d531dd62a7f355c479dd0a856164b3cee5522da38672afdd4e4d652ae0232e` |
+| [Архів доказів, перевірений рецензентом](https://github.com/DesStalker/AdminCore-Thesis/blob/fa761bffb4fd4b2fc4e26aa5cf24266bd6113a2a/Evidence/AdminCore-Evidence-v3.zip) | `96d531dd62a7f355c479dd0a856164b3cee5522da38672afdd4e4d652ae0232e` |
+| [Архів для керівника з відредагованими описами](handoff/2026-12-02/AdminCore-Evidence-v3.zip) | `a7f4fd8864bd72df87f45f342d230f376393b732afe8d8aeca513a8a4ce6edc1` |

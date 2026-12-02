@@ -8,7 +8,7 @@
 |---|---|
 | DOCX | `fed75c910769c2896a37dec6fde60040a541edc0137cb088fff253986580fe5b` |
 | PDF | `6b5541178cd4a00e073fe762dc08fee8b3085ad0d92a69aee8db8a79394ebe72` |
-| ZIP | `96d531dd62a7f355c479dd0a856164b3cee5522da38672afdd4e4d652ae0232e` |
+| ZIP | `a7f4fd8864bd72df87f45f342d230f376393b732afe8d8aeca513a8a4ce6edc1` |
 
 **Третя редакція, за якою проведено незалежну рецензію.** [Рукопис Word](AdminCore-Thesis-Draft-v3.docx) · [PDF](AdminCore-Thesis-Draft-v3.pdf) · [Зміни та відкриті на час рецензії питання](REVISION-v3.md).
 

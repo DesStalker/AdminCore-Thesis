@@ -85,6 +85,6 @@ L045        "name": "native-center",
 L046        "status": "passed",
 L047        "detail": "Read state persisted on the server. The checked object opened from history. Losing access removed both independent triggers and the active extension settings."
 
-Повторне порівняння збережених словників JSON. Усі назви та SHA-256 у checksumsBefore і checksumsAfter збігаються (43 позицій). Для servedWebBefore і servedWebAfter збігаються всі 3 позиції. Зафіксовано 12 спостережень Web. Сервер та оболонки під час цієї документальної звірки повторно не запускалися.
+У збережених результатах RC.4 збігаються назви й контрольні суми SHA-256 усіх 43 позицій у словниках checksumsBefore і checksumsAfter. У словниках servedWebBefore і servedWebAfter збігаються всі три позиції. Журнал Web містить 12 спостережень.
 
-Межа висновку. Підтверджено контрольовані точки розширення і перевірені клієнтські сценарії. Посвідченням стану інтерфейсу слугують журнали Web та інтерактивного Windows-сеансу. Тест ядра E02 не вимірює цю властивість.
+Межа висновку. Результат підтверджує роботу контрольованих точок розширення в перевірених клієнтських сценаріях. Стан інтерфейсів зафіксовано в журналах Web та інтерактивного сеансу Windows.
