@@ -11,7 +11,7 @@ from lxml import etree
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
-STEM = ROOT/'AdminCore-Thesis-Draft-v3'
+STEM = ROOT/'handoff/2026-12-02/AdminCore-Thesis-Draft-v3'
 W = {'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
      'm':'http://schemas.openxmlformats.org/officeDocument/2006/math'}
 NS = '{'+W['w']+'}'

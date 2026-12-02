@@ -278,7 +278,7 @@ def content(d,name):
 
 def main():
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'AdminCore-Thesis-Draft-v3.docx');parser.add_argument('--sample',action='store_true')
+    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'handoff/2026-12-02/AdminCore-Thesis-Draft-v3.docx');parser.add_argument('--sample',action='store_true')
     args=parser.parse_args();d=Document();initialize(d)
     with TemporaryDirectory() as tmp:
         front_pages(d,ROOT,Path(tmp))
