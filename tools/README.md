@@ -1,4 +1,4 @@
-# Складання другої редакції
+# Складання третьої редакції
 
 Тексти розташовано в `manuscript/`. Порядок розділів визначає `build_manuscript.py`. Номери в квадратних дужках відповідають файлу `bibliography.md`. Зміст рукопису, формулу й нумеровані підписи оформлено полями та елементами Word. Формат `{{RED:текст}}` позначає погоджене тимчасове поле у тексті. Кількісні дані двох анотацій обчислюються під час складання та пагінації. [Початкові редаговані форми](../KNUTD/Forms/README.md) · [Текст і реквізити бланків](../manuscript/front-fields.json).
 
@@ -9,7 +9,7 @@
 ```powershell
 python -m pip install python-docx==1.2.0 Pillow==13.0.0 lxml==6.1.1 pypdf==6.21.4
 python tools/build_manuscript.py
-./tools/export_word.ps1 -Docx ./handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx
+./tools/export_word.ps1 -Docx ./AdminCore-Thesis-Draft-v3.docx
 python tools/check_manuscript.py
 ```
 

@@ -1,0 +1,26 @@
+E02. Узгоджене відновлення версії модуля після перерваного оновлення (RC.4).
+
+Критерій. Для двох точок відмови після повторного запуску Kernel має повернути відповідну версію і контрольне значення. Одна умова також перевіряє очищення журналу й тимчасових ресурсів.
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/tests/KernelSmoke/Program.cs#L267-L274
+SHA-256 повного файла з Git: cb7f7518b624130a533bef423f2018fbc6532e0b4798a177feb6ae78f43eff98
+
+L267      await using var recovered = NewKernel();
+L268      await recovered.InitializeAsync();
+L269      var before = mode == "before-swap";
+L270      Assert(recovered.List().Single(m => m.Id == "probe").Version == (before ? "1.1.0" : "1.2.0") &&
+L271          await ProbeValue() == (before ? 8 : 9) &&
+L272          await Scalar<long>(core, "SELECT count(*) FROM ac_upgrades") == 0 &&
+L273          await Scalar<long>(provisioner, "SELECT count(*) FROM pg_database WHERE datname ~ '^ac(stage|prev)_'") == 0 &&
+L274          Directory.GetDirectories(root).Length == 2, $"process death {mode}: matching code, data, journal and files recovered");
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/kernel.txt#L29-L33
+SHA-256 повного файла з Git: c7c0819d9ac7417e4d700dc33a90e4a52ae9e7992dc85ae6a7eeedfa1f27eed1
+
+L029  PASS process death before-swap: matching code, data, journal and files recovered
+L030  PASS process death after-swap: matching code, data, journal and files recovered
+L031  PASS unconfirmed deletion (400)
+L032  PASS stale deletion (409)
+L033  PASS confirmed deletion removed only target DB, role, files and registry entry
+
+Межа висновку. Значення 8 і 9 задано у перевірці на рядку 271. Журнал фіксує два результати PASS без виведення самих чисел. Висновок стосується двох відтворених точок переривання.

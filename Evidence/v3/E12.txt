@@ -1,0 +1,36 @@
+E12. Адресація події користувачам із дозволом на опрацювання (RC.4.1).
+
+Критерій. У малій групі сценарій порівнює фактичну множину логінів із визначеною очікуваною множиною. У масовій гілці перевіряє кількість елементів множини.
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/tests/rc41-events-api.py#L67-L179
+SHA-256 повного файла з Git: efbc9029e93759e96059e9d38d4964c858817ac266c4a8e49b528d25c09027e3
+
+L067      def recipients(ticket):
+L068          return set(lab.sql(inbox_db, f"SELECT recipient FROM inbox_messages WHERE source='tasks' AND object_id='{int(ticket)}'").splitlines())
+
+L125      check(recipients(manual) == expected, "delivery is restricted to active direct or group support staff with inbox access")
+
+L176      set_policy("manual")
+L177      many = create(author)
+L178      until(lambda: len(recipients(many)) == 133)
+L179      check(len(recipients(many)) == 133, "all 133 eligible recipients receive the event without a named-recipient cutoff")
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/docs/evidence/rc4.1/events.txt#L14-L34
+SHA-256 повного файла з Git: c0e2f2601fa481503f1d44eb9ff80216bf76982a6cb064503b4c5949a4df71c7
+
+L014  Windows exit 0, Linux exit 0. All 22 checks passed on each platform.
+
+L023  PASS manual create commits ticket and one permission-selected outbox row while sink is disabled
+L024  PASS delivery is restricted to active direct or group support staff with inbox access
+L025  PASS localized support event is personal and normal importance
+L026  PASS author and ordinary viewer receive no notification
+L027  PASS losing inherited support permission immediately hides historic object
+L028  PASS redelivery of the same committed staff event preserves one inbox row per recipient
+L029  PASS support user can opt out of the new category
+L030  PASS a worker who created a ticket does not receive their own staff alert
+L031  PASS successful automatic assignment sends only the existing named personal event
+L032  PASS permission fallback creates one unassigned support event
+L033  PASS deactivation fallback creates one unassigned support event
+L034  PASS all 133 eligible recipients receive the event without a named-recipient cutoff
+
+Межа висновку. Текст повідомлення PASS у рядку 34 ширший за фактичну умову. 133 — кількість різних одержувачів однієї події. Для масової гілки немає поіменного зіставлення з очікуваним складом. Конкурентність і пропускна здатність у досліді не вимірювалися.

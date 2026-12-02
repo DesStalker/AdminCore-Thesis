@@ -21,7 +21,7 @@ FIGURES={
  'er':('2.3','Фізичні зв’язки між батьківськими та залежними записами'),
  'events':('2.4','Транзакції джерела і приймача бізнес-події'),
  'access':('2.5','Умови допуску до захищеного об’єкта'),
- 'sequence':('3.1','Послідовність звернення щодо принтера та формування сповіщення'),
+ 'sequence':('3.1','Створення заявки щодо принтера та сповіщення іншого відповідального'),
  'web':('3.2','Захищене завантаження Desktop у Web Client v2.1.1 на ізольованому стенді'),
  'desktop':('3.3','Робочий простір нативного Desktop 2.1.0 після інсталяції у Windows QA'),
  'printer-ui':('3.4','Фрагмент картки віртуального пристрою із заминанням паперу, RC.1'),
@@ -126,10 +126,17 @@ def initialize(d):
         p.first_line_indent=Mm(0);p.line_spacing=1.35;p.space_before=Pt(13 if level==2 else 0)
         p.space_after=Pt(8);p.keep_together=True;p.keep_with_next=True;p.page_break_before=(level==1)
         p.alignment=WD_ALIGN_PARAGRAPH.CENTER if level==1 else WD_ALIGN_PARAGRAPH.LEFT
-    for name,sz,bold,sp in [('Form Anchor',1,False,1),('Source Entry',14,False,1.5),('Thesis Table',12,False,1.06),('Table Legend',13,False,1.2),('Figure Legend',13,False,1.2),('Illustration',10,False,1),('Listing Line',9.5,False,1.1),('Inner Label',14,True,1.3),('Front Title',14,True,1.5)]:
-        st=new_style(d,name,sz,bold,spacing=sp,after=4 if name in ('Source Entry','Figure Legend') else 0,before=4 if name in ('Table Legend','Figure Legend','Inner Label') else 0)
+    for name,sz,bold,sp in [('Source Entry',14,False,1.5),('Thesis Table',12,False,1.06),('Table Legend',13,False,1.2),('Figure Legend',13,False,1.2),('Illustration',10,False,1),('Thesis Formula',14,False,1.5),('Listing Line',9.5,False,1.1),('Inner Label',14,True,1.3),('Front Title',14,True,1.5)]:
+        st=new_style(d,name,sz,bold,spacing=sp)
         if name in ('Table Legend','Illustration','Inner Label'):st.paragraph_format.keep_with_next=True
         if name in ('Figure Legend','Illustration','Front Title'):st.paragraph_format.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    for name,before,after in [('Illustration',12,0),('Figure Legend',6,12),('Table Legend',12,0),('Thesis Formula',12,12),('Inner Label',4,0)]:
+        pf=d.styles[name].paragraph_format
+        pf.space_before=Pt(before);pf.space_after=Pt(after);pf.keep_together=True
+    d.styles['Figure Legend'].font.italic=True
+    after_table=d.styles.add_style('Body After Table',WD_STYLE_TYPE.PARAGRAPH)
+    after_table.base_style=n
+    after_table.paragraph_format.space_before=Pt(12)
     d.styles['Source Entry'].paragraph_format.alignment=WD_ALIGN_PARAGRAPH.LEFT
     d.styles['Source Entry'].paragraph_format.space_after=Pt(0)
     d.styles['Source Entry'].paragraph_format.line_spacing=1.35
@@ -175,10 +182,24 @@ def grid(d,rows):
             if not i:
                 p.paragraph_format.keep_with_next=True
                 for r in p.runs:r.bold=True
-    d.add_paragraph(style='Form Anchor')
+
+def space_after_tables(d):
+    from docx.text.paragraph import Paragraph
+    for table in d.tables:
+        # Leave the editable university forms' paragraph spacing intact.
+        if table.cell(0,0).paragraphs[0].style.name!='Thesis Table':
+            continue
+        following=table._tbl.getnext()
+        if following is None or following.tag!=qn('w:p'):
+            continue
+        p=Paragraph(following,d)
+        if p.style.name=='Normal':
+            p.style='Body After Table'
+        elif p.style.name!='Table Legend':
+            p.paragraph_format.space_before=Pt(12)
 
 def illustration(d,key):
-    num,title=FIGURES[key];p=d.add_paragraph(style='Illustration');p.paragraph_format.space_before=Pt(7)
+    num,title=FIGURES[key];p=d.add_paragraph(style='Illustration')
     fp=SRC/'figures'/(key+'.png')
     from PIL import Image
     with Image.open(fp) as im:w,h=im.size
@@ -189,7 +210,7 @@ def illustration(d,key):
     field(p,'SEQ Fig'+{'Б':'B'}.get(num[0],num[0])+(' \\r 1' if num.endswith('.1') else ''),num.split('.')[1]);p.add_run(' – '+title)
 
 def formula(d):
-    p=d.add_paragraph()
+    p=d.add_paragraph(style='Thesis Formula')
     p.paragraph_format.first_line_indent=Mm(0);p.alignment=WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.tab_stops.add_tab_stop(Mm(81),WD_TAB_ALIGNMENT.CENTER)
     p.paragraph_format.tab_stops.add_tab_stop(Mm(164),WD_TAB_ALIGNMENT.RIGHT)
@@ -257,7 +278,7 @@ def content(d,name):
 
 def main():
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx');parser.add_argument('--sample',action='store_true')
+    parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'AdminCore-Thesis-Draft-v3.docx');parser.add_argument('--sample',action='store_true')
     args=parser.parse_args();d=Document();initialize(d)
     with TemporaryDirectory() as tmp:
         front_pages(d,ROOT,Path(tmp))
@@ -270,5 +291,6 @@ def main():
         p=d.add_paragraph();p.paragraph_format.first_line_indent=Pt(0);field(p,'TOC \\o "1-2" \\h \\z \\u','Зміст оновлюється за заголовками документа.')
         for f in (('00-introduction.md',) if args.sample else ('00-introduction.md','01-analysis.md','02-design.md','03-implementation.md','04-conclusions.md','bibliography.md','app-a.md','app-b.md','app-c.md')):
             content(d,f)
+        space_after_tables(d)
         args.out.parent.mkdir(parents=True,exist_ok=True);d.save(args.out)
 if __name__=='__main__':main()

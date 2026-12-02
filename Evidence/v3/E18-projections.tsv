@@ -1,0 +1,15 @@
+Проєкція	Збіг назви	Збіг кількості записів	Збіг SHA-256 проєкції
+core_accounts	так	так	так
+core_group_members	так	так	так
+core_access_groups	так	так	так
+core_settings	так	так	так
+ac_installations	так	так	так
+notes	так	так	так
+inbox_settings	так	так	так
+inbox_categories	так	так	так
+inbox_messages	так	так	так
+printers	так	так	так
+state_history	так	так	так
+tickets	так	так	так
+ticket_history	так	так	так
+assignment_policy	так	так	так

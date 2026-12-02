@@ -1,0 +1,37 @@
+E18. Зіставлення проєкцій робочих даних до і після оновлення OCI до 2.1.1.
+
+Критерій. Обчислити для кожної вибраної проєкції кількість рядків та SHA-256 упорядкованого представлення й зіставити відповідні пари. Окремо перевірити розшифрування та склад резерву.
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/tests/rc3-data-checkpoint.sh#L8-L43
+SHA-256 повного файла з Git: b1b518ba36344163c8fb3dbca10e52daa63212221b155030fe98ac02bfde01f8
+
+L008  checkpoint() {
+L009      local db=$1 table=$2 expression=$3
+L010      psql_read "$db" "SELECT '$table', count(*), encode(sha256(convert_to(COALESCE(string_agg(v,E'\n' ORDER BY v COLLATE \"C\"),''),'UTF8')),'hex') FROM (SELECT ($expression)::text v FROM $table AS r) rows"
+L011  }
+
+L020      checkpoint admincore core_accounts 'to_jsonb(r)'
+
+L022  checkpoint admincore core_group_members 'to_jsonb(r)'
+L023  checkpoint admincore core_access_groups 'to_jsonb(r)'
+L024  if [[ ${2:-} == --release-state ]]; then
+L025      checkpoint admincore core_settings 'to_jsonb(r)'
+L026      checkpoint admincore ac_installations 'to_jsonb(r)'
+
+L035          notes) checkpoint "$db" notes 'to_jsonb(r)';;
+L036          tasks) checkpoint "$db" tickets 'to_jsonb(r)'; checkpoint "$db" ticket_history 'to_jsonb(r)';;
+L037          printers) checkpoint "$db" printers 'to_jsonb(r)'; checkpoint "$db" state_history 'to_jsonb(r)';;
+
+L041              tasks) checkpoint "$db" assignment_policy 'to_jsonb(r)';;
+L042              notifications)
+L043                  for table in inbox_settings inbox_categories inbox_messages; do checkpoint "$db" "$table" 'to_jsonb(r)'; done;;
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/oci.txt#L5-L12
+SHA-256 повного файла з Git: a295ee34dd50a47c3c5d989f06902a12ef2ff89d443d1d071ed597eb0d2ec104
+
+L011  Existing deployment smoke passed for both users, four module versions, eight served module components, API compatibility guards and fourteen published Web assets.
+L012  Fourteen before/after fingerprints matched across accounts, group membership, access groups, settings, module installations, notes, notification preferences/categories/inbox, printer data/history, ticket data/history and assignment policy. [далі вилучено кількості робочих записів]
+
+Архівна пара: patch211/ops/before.txt і after.txt. При підготовці комплекту обидва оригінальні файли прочитано та порівняно побайтно. Обсяг кожного — 1153 байти. У файлі E18-projections.tsv подано наслідок одночасної звірки трьох полів кожного з 14 рядків. Назви проєкцій відповідають опублікованій у коді схемі. Чисельність робочих таблиць і самі відбитки залишено в операційному архіві.
+
+Межа висновку. Парний контроль обмежений вибраними проєкціями. Знеособлена таблиця дозволяє перевірити охоплення й результат звірки. Повторне обчислення відбитків робочої БД з цієї таблиці неможливе. Перевірка складу розшифрованого резерву під час E18 і практичний запуск із відновлених даних в інших дослідах є окремими результатами.

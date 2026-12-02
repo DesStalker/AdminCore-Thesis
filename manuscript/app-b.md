@@ -15,7 +15,7 @@
 | core_group_members | PK (username, group_id), FK до core_accounts і core_access_groups | Видалення будь-якого батьківського запису каскадно вилучає його членства. Додатковий індекс за group_id |
 | core_initial_decisions | PK (username, permission), FK username → core_accounts | Рішення granted, review або preserved. Видалення власника каскадно вилучає рішення |
 | ac_installations | PK module_id (text), UQ install_key (uuid) | Текст маніфесту, дані підключення, SHA-256 нативного компонента, ознаки enabled і preparing, час імпорту, ключ поточної папки, початкові права |
-| ac_upgrades | PK і FK install_key → ac_installations.install_key, UQ stage_key | Ключ попередньої папки, цільовий маніфест та SHA-256. Допустимий один незавершений запис оновлення на інсталяцію |
+| ac_upgrades | PK і FK install_key → install_key таблиці ac_installations, UQ stage_key | Ключ попередньої папки, цільовий маніфест та SHA-256. Допустимий один незавершений запис оновлення на інсталяцію |
 | core_grants, представлення | Похідне від core_accounts, core_group_members, core_access_groups | Повертає username і permission за прямими та груповими наданнями. UNION ALL зберігає повтори різного походження до обчислення фактичного набору |
 
 Таблиця Б.2 – Реєстр предметних відношень чотирьох модулів

@@ -26,7 +26,7 @@
 
 **Межі висновку.** Випробувано перелічені точки відмови одного процесу.
 
-**Матеріали.** [Журнал умов проходження](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/kernel.txt).
+**Матеріали.** [Умова для версій 1.1.0 і 1.2.0 та значень 8 і 9](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/tests/KernelSmoke/Program.cs#L269-L274) · [Результати обох переривань і видалення](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/kernel.txt#L29-L33) [20].
 
 **E03. Ізоляція незалежних PostgreSQL DB і ролей.**
 
@@ -122,7 +122,7 @@
 
 **Межі висновку.** Перевірено контрольовані точки розширення й завершення фонової роботи. Вивантаження нативної DLL із пам’яті, довільна підміна вже зареєстрованого Web Component чи ізоляція недовіреного коду цим експериментом не вимірювалися.
 
-**Матеріали.** [Порядок операцій Web](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/tests/rc4-shell-web.py) · [Спостереження, запити й SHA](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/web/web-results.json) · [Нативний журнал](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/native/result.json).
+**Матеріали.** [Умови появи другого розширення та порівняння збірок](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/tests/rc4-shell-web.py#L257-L280) · [Спостереження у Web](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/web/web-results.json#L7-L23) · [Життєвий цикл розширень у Desktop](https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/native/result.json#L32-L47).
 
 **E11. Атомарність джерела, тимчасова відмова приймача й повтор доставки.**
 
@@ -146,7 +146,7 @@
 
 **Межі висновку.** Для однієї події кількість різних логінів перевищила межу 128 іменованих адресатів. Рівність складу великої групи окремо не перевірено. Один пропущений і один зайвий логін дали б ту саму чисельність. У журнал не виводився перелік цих 133 логінів. Одночасні користувацькі сеанси й продуктивність не досліджувалися.
 
-**Матеріали.** [Поіменні перевірки малої групи](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/tests/rc41-events-api.py#L119-L145) · [Критерій чисельності великої групи](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/tests/rc41-events-api.py#L168-L178) · [Журнал запуску](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/docs/evidence/rc4.1/events.txt) [21].
+**Матеріали.** [Поіменні перевірки малої групи](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/tests/rc41-events-api.py#L119-L145) · [Критерій чисельності великої групи](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/tests/rc41-events-api.py#L170-L179) · [Журнал запуску](https://github.com/DesStalker/AdminCore/blob/c37a09f96105572f88355df955e4a60c64eb6061/docs/evidence/rc4.1/events.txt#L23-L34) [21].
 
 **E13. Системне сповіщення Windows і прочитання в окремому сеансі Web.**
 
@@ -206,7 +206,7 @@
 
 **Межі висновку.** Прострочення і примусове відкликання відтворено на ізольованих інсталяціях. За кодом v2.1.1 відповідь 401 захищеного маршруту не містить WWW-Authenticate. Сервер повертає 426 без Upgrade за несумісної версії прикладного API. E17 підтверджує спостережені коди, але не повну відповідність §§ 15.5.2 і 15.5.22 RFC 9110 [1, 12].
 
-**Матеріали.** [Результати нативного стенда](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/web/results.json) · [Окремий Compose-протокол](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/docker.txt) [22] · [HTTPS на OCI](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/oci.txt).
+**Матеріали.** [Результати нативного стенда](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/web/results.json#L12-L52) · [Окремий Compose-протокол](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/docker.txt#L18-L43) [22] · [HTTPS на OCI](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/oci.txt).
 
 **E18. Контрольні проєкції даних під час оновлення OCI.**
 
@@ -218,4 +218,4 @@
 
 **Межі висновку.** Порівняння охоплює 14 визначених проєкцій у два моменти часу. Наприклад, нові сеанси входу поза цим контролем. Для цієї операції зафіксовано доступність і склад розшифрованої копії. Повний запуск з відновлених даних перевірено окремо в E14 та E15.
 
-**Матеріали.** [SQL-обчислення контрольних проєкцій](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/tests/rc3-data-checkpoint.sh#L8-L43) · [Підсумковий протокол OCI](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/oci.txt). Парні первинні файли збережено окремо в локальному операційному архіві patch211/ops.
+**Матеріали.** [SQL-обчислення контрольних проєкцій](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/tests/rc3-data-checkpoint.sh#L8-L43) · [Підсумковий протокол OCI](https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/oci.txt#L5-L12). Парні первинні файли збережено окремо в локальному операційному архіві patch211/ops.

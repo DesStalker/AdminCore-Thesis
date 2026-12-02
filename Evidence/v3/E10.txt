@@ -1,0 +1,90 @@
+E10. Незалежне розширення двох уже зібраних клієнтів (RC.4).
+
+Критерій. Встановити два різні пакети в одному сеансі, побачити другий елемент, відкликати доступ, перевірити припинення опитування та збіг відбитків.
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/tests/rc4-shell-web.py#L257-L280
+SHA-256 повного файла з Git: 2a1215f2b76956ebf9979e0bcc077649735659497facfb7d8f16597ec67e3b7f
+
+L257              install("shell-fixture", "ShellFixture-*.acmod")
+L258              heartbeat()
+L259              expect(fixture).to_be_visible(timeout=20000)
+L260              fixture.click()
+L261              status = page.get_by_role("dialog", name="Стан лабораторії")
+L262              expect(status.get_by_text("Лабораторія доступна")).to_be_visible()
+L263              assert page.locator('nav [data-view="shell-fixture"]').count() == 0
+L264              capture("web-shell-independent-fixture.png")
+L265              assert page.evaluate("window.rc4Proof") == marker
+L266              assert {"/api/modules/notifications/assets/web", "/api/modules/shell-fixture/assets/web"}.issubset(assets)
+
+L269              expect(page.get_by_role("button", name="Увійти")).to_be_visible()
+L270              expect(page.locator("[data-extension-instance]")).to_have_count(0)
+L271              before_wait = len(poll_times)
+L272              page.wait_for_timeout(10800)
+L273              assert len(poll_times) == before_wait and not errors, errors
+L274              browser.close()
+L275              observed("Independent second package loaded into identical live shell; logout stopped polling")
+L276          after = shell_hashes(base / "local", base / "desktop-win-x64")
+L277          assert before == after, [name for name in before if before[name] != after.get(name)]
+L278          serving_after = served_shell()
+L279          assert serving_before == serving_after
+L280          observed("Kernel, web distribution and native shell checksums match before/after installations")
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/web/web-results.json#L2-L132
+SHA-256 повного файла з Git: f532666b2b66a3482983537138fda65e72a3820cd817f62a598f099809eded90
+
+L002    "initialModules": [
+L003      "printers",
+L004      "tasks"
+L005    ],
+L006    "observations": [
+L007      "Task workspace runs without Notifications or ShellFixture",
+L008      "Notification trigger appeared in the existing page; hidden from sidebar",
+L009      "Real status and comment events reached authorized recipient above a Tasks workspace",
+L010      "Filters, persistent single read and re-authorized navigation to the source ticket",
+L011      "Profile extension persisted category opt-out and Windows mode to the server",
+L012      "Disabled category suppressed a real later comment while completion was delivered",
+L013      "Mark-all synchronized; dark, narrow and keyboard dismissal verified",
+L014      "Removed source permission purged protected history while the bell remained available",
+L015      "Disabling module removed open content and toolbar worker",
+L016      "Permission revocation removed both mounts and stopped background polling",
+L017      "Independent second package loaded into identical live shell; logout stopped polling",
+L018      "Kernel, web distribution and native shell checksums match before/after installations"
+L019    ],
+L020    "assetRequests": [
+L021      "/api/modules/tasks/assets/web",
+L022      "/api/modules/notifications/assets/web",
+L023      "/api/modules/shell-fixture/assets/web"
+
+L027      "desktop/AdminCore.Desktop.dll": "49eba00e751ed9e3526283052c290355caaef13ff95e1484c3ddaf0d19e725ac",
+L028      "desktop/AdminCore.Desktop.exe": "37968a3847564aeee53bd7e1cc923ff59416e307b904a9ce21e4997c24906181",
+L029      "kernel": "9c502a7103b0634249a6539daae696fca11a39874a4e86357a4d30d920664007",
+
+L072      "desktop/AdminCore.Desktop.dll": "49eba00e751ed9e3526283052c290355caaef13ff95e1484c3ddaf0d19e725ac",
+L073      "desktop/AdminCore.Desktop.exe": "37968a3847564aeee53bd7e1cc923ff59416e307b904a9ce21e4997c24906181",
+L074      "kernel": "9c502a7103b0634249a6539daae696fca11a39874a4e86357a4d30d920664007",
+
+L132    "pageErrors": []
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/bb72c72c14ee1aef4a5871b7ef16eafb86f8b045/docs/evidence/rc4/native/result.json#L8-L47
+SHA-256 повного файла з Git: 74e457ad2e36b9ee965c6428170661491ead92fd9cba7a0597cb29bcd0b9bfdb
+
+L008    "status": "passed",
+L009    "taskExitCode": 0,
+L010    "finalVmState": "Off",
+L011    "notificationsPackageSha256": "2cd7eca845e546eda8899bc5d4cadc8e329e303c207c7bf7be59acd184aafa24",
+L012    "desktopExeSha256": "37968a3847564aeee53bd7e1cc923ff59416e307b904a9ce21e4997c24906181",
+L013    "desktopAssemblySha256": "49eba00e751ed9e3526283052c290355caaef13ff95e1484c3ddaf0d19e725ac",
+
+L032        "scope": "shellExtensions",
+L033        "name": "native-extension-lifecycle",
+L034        "status": "passed",
+L035        "detail": "The same signed-in native process received two independent global triggers after grants. The second package returned its own live status. Neither package appeared in the module menu."
+
+L044        "scope": "shellExtensions",
+L045        "name": "native-center",
+L046        "status": "passed",
+L047        "detail": "Read state persisted on the server. The checked object opened from history. Losing access removed both independent triggers and the active extension settings."
+
+Повторне порівняння збережених словників JSON. Усі назви та SHA-256 у checksumsBefore і checksumsAfter збігаються (43 позицій). Для servedWebBefore і servedWebAfter збігаються всі 3 позиції. Зафіксовано 12 спостережень Web. Сервер та оболонки під час цієї документальної звірки повторно не запускалися.
+
+Межа висновку. Підтверджено контрольовані точки розширення і перевірені клієнтські сценарії. Посвідченням стану інтерфейсу слугують журнали Web та інтерактивного Windows-сеансу. Тест ядра E02 не вимірює цю властивість.

@@ -1,0 +1,75 @@
+E17. Захищена видача Desktop 2.1.0 сервером 2.1.1.
+
+Критерій. Перевірити обидва захищені маршрути, відмову без чинного сеансу, заголовки сумісності й кешування, повну та часткову видачу файла і його контрольну суму.
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/tests/final-desktop-download.py#L51-L159
+SHA-256 повного файла з Git: 965e4b5a190f7374d38da2057f87908488bac95037713a3897fe3bbef199b76d
+
+L051  def denied(origin, status, hdr, etag):
+L052      checks = 0
+L053      for path in (META, FILE):
+L054          for method, extra in (("GET", {}), ("HEAD", {}), ("GET", {"Range": "bytes=0-31"}),
+L055                                ("GET", {"If-None-Match": etag})):
+L056              result = requests.request(method, origin + path, headers=hdr | extra, allow_redirects=False, timeout=15)
+L057              assert result.status_code == status, (method, path, result.status_code, status)
+L058              assert "Content-Disposition" not in result.headers and "Content-Range" not in result.headers
+L059              assert not result.content.startswith(b"MZ") and len(result.content) < 1024
+L060              uncached(result)
+L061              checks += 1
+L062      return checks
+
+L157      assert size == expected["size"] and file.suggested_filename == NAME and fingerprint(file.path()) == expected["sha256"]
+L158      assert urlsplit(file.url).scheme == "blob" and "?" not in file.url
+L159      assert {r[0] for r in protected} == {META, FILE} and all(r[1:] == (False, True, "2") for r in protected)
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/web/results.json#L42-L52
+SHA-256 повного файла з Git: 228ad2795c3aa326ef3dec1dac8120ad4758495905969bf5bc876f14d84486fe
+
+L042    "api": {
+L043      "deniedRequestsPerCase": {
+L044        "anonymous": 8,
+L045        "anonymousWithApiVersion": 8,
+L046        "authenticatedWithoutVersion": 8,
+L047        "incompatibleVersion": 8,
+L048        "restrictedOrdinaryUser": 8,
+L049        "loggedOut": 8,
+L050        "revokedByPasswordReset": 8,
+L051        "deactivated": 8
+L052      },
+
+Джерело: https://github.com/DesStalker/AdminCore/blob/b186785e22e9d9641c38ceb9ec1daaecf297466d/docs/evidence/v2.1.1/docker.txt#L1-L43
+SHA-256 повного файла з Git: c91a31bd3fac8c9e9d95c980209aff0526afbcfb1828a6356ffad060e6e74193
+
+L001  AdminCore Server/Web v2.1.1, Desktop distribution v2.1.0
+L002  2026-12-01 | Isolated Docker Engine 29.1.3, Compose 2.40.3, Linux x64 under WSL2
+
+L009  AdminCore-Desktop-2.1.0-win-x64-Setup.exe: 46626162 bytes
+L010  Installer SHA-256: bc3ff917bda1275ee0a9d9e5faeb5f7354ed7e1a130c435657cb23d38ae2551c
+
+L018  Endpoints tested: /downloads/desktop and /api/distribution/desktop.
+L019  GET, HEAD, a single-range GET and If-None-Match with the real installer ETag
+L020  each returned 401 without a session, after logout, after administrative password
+L021  rotation, and after expiration. Expiration was tested by moving the already issued
+L022  session's expiry into the past inside this isolated database. The response exposed
+L023  neither installer bytes nor its ETag, download filename or range metadata.
+L024  With a current session, missing/unsupported X-AdminCore-Api produced 426.
+L025  System-wide access restriction denied the existing ordinary user's requests (503)
+L026  while the administrator could still download. Both routes emitted private, no-store
+L027  on every checked success, not-modified and error response.
+
+L030  both received the matching complete file; each also received the exact first 32 bytes
+L031  with HTTP 206, a successful HEAD and HTTP 304 for a matching authenticated ETag.
+L032  The seven alternative raw/staging URLs tested returned 404, including the filename
+L033  in the root, /downloads, /desktop-download and the checksum sidecar in /downloads.
+L034  A deliberate checksum mismatch followed by an API restart produced available=false
+L035  and an authenticated download 404; anonymous GET/HEAD/Range/conditional still 401.
+L036  Restoring the sidecar and restarting the API restored the original file availability.
+
+L038  Real Chromium Headless connected through the bundled Caddy. Before login the sign-in
+L039  page had neither a Desktop download link nor a metadata request. After a successful
+L040  test login, «Мій простір» displayed Windows x64 · v2.1.0. Clicking «Завантажити
+L041  Desktop» fetched the protected bytes and saved the file with the expected name
+L042  and release SHA-256. Both network requests used Authorization: Bearer and
+L043  X-AdminCore-Api: 2; both URLs had an empty query string.
+
+Межа висновку. Перевірка прострочення та примусового відкликання належить до ізольованих середовищ. На OCI окремо перевіряли індивідуальні входи та виходи. Коди 401 і 426 засвідчують спостережену поведінку сервера. Зафіксовані обмеження заголовків розглянуто в додатку В рукопису.

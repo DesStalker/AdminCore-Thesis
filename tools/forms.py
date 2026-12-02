@@ -72,12 +72,12 @@ def cover(doc, source, cfg):
     line(35, "Форма здобуття освіти — " + cfg["attendance"], after=30)
 
     line(39, "Виконав студент групи " + cfg["group"], left=68, size=13, after=3)
-    line(40, cfg["student"], left=68, size=14, after=15)
+    line(40, cfg["student_title"], left=68, size=14, after=15)
     line(44, "Керівник", left=68, size=13, after=3)
-    line(45, cfg["supervisor"], left=68, size=14)
-    line(46, "[Науковий ступінь, вчене звання]", left=68, size=12, after=15)
+    line(45, "[Науковий ступінь, вчене звання]", left=68, size=12)
+    line(46, cfg["supervisor_title"], left=68, size=14, after=15)
     line(48, "Рецензент", left=68, size=13, after=3)
-    line(50, "[Ім’я та прізвище, ступінь, звання]", left=68, size=12)
+    line(50, "[Науковий ступінь, вчене звання, прізвище та ініціали]", left=68, size=12)
     line(58, "Київ " + cfg["year"], align=Align.CENTER, before=116)
 
 

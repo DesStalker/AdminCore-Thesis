@@ -1,6 +1,8 @@
 # Магістерська робота про AdminCore
 
-**Друга редакція для обговорення з керівником.** [Рукопис Word](handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx) · [PDF](handoff/2026-12-02/AdminCore-Thesis-Draft-v2.pdf) · [Зміни за зауваженнями, перевірки та відкриті питання](REVISION-v2.md) · [Конспект студента](STUDENT-NOTES.md). [Вихідні матеріали](manuscript) · [Складання](tools/README.md).
+**Третя редакція для перевірки керівником.** [Рукопис Word](AdminCore-Thesis-Draft-v3.docx) · [PDF](AdminCore-Thesis-Draft-v3.pdf) · [Зміни та відкриті питання](REVISION-v3.md).
+
+**Попередня друга редакція.** [Рукопис Word](handoff/2026-12-02/AdminCore-Thesis-Draft-v2.docx) · [PDF](handoff/2026-12-02/AdminCore-Thesis-Draft-v2.pdf) · [Зміни за зауваженнями, перевірки та відкриті питання](REVISION-v2.md) · [Конспект студента](STUDENT-NOTES.md). [Вихідні матеріали](manuscript) · [Складання](tools/README.md).
 
 Перша редакція зберігається окремо. [Word](AdminCore-Thesis-Draft.docx) · [PDF](AdminCore-Thesis-Draft.pdf) · [Первинний статус](MANUSCRIPT-STATUS.md) · [Контрольний коміт](https://github.com/DesStalker/AdminCore-Thesis/tree/225820de06b806a22618af4def4950352ceb3688)
 
